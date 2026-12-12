@@ -145,3 +145,18 @@ rideau-canal-sensor-simulation/
 | NAC          | 24.5     | 0.5          | 9         | -2       | Unsafe           |
 
 ## 8. Troubleshooting
+
+**Problem: Values drift away from normal levels**
+
+In my first version, each new value was the old value plus a random change. After running for a while, the values slowly drifted away from normal levels and got stuck at the limits. For example, snow stayed at 20 cm and air temperature stayed at 5 °C, which is not realistic.
+
+**Fix: Pull values back toward a typical level**
+
+I added a "pull" in `next_value()`:
+
+```python
+pull = (self.typical[key] - current) * PULL_STRENGTH
+new_value = current + pull + random change
+```
+
+The further a value moves from its typical level, the stronger the pull back. Now the values move around their typical levels like a real sensor and do not get stuck at the limits. You can change `PULL_STRENGTH` (default `0.05`) to make the pull stronger or weaker.
